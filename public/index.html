@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tomato Live — Order Dispatch &amp; Tracking Command Center</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      crossorigin=""
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo-dot"></div>
+        <div>
+          <h1>Tomato <span>Live</span></h1>
+          <p class="subtitle">Real-time dispatch, geo-tracking &amp; grounded AI support</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span id="health-pill" class="pill pill-neutral">
+          <span class="pulse"></span> Connecting…
+        </span>
+        <button id="btn-theme" class="btn btn-ghost" type="button" title="Toggle Light / Dark theme">
+          ☀ Light
+        </button>
+        <button id="btn-demo" class="btn btn-primary" title="Create demo actors and a live order">
+          + Spawn Demo Flow
+        </button>
+        <a href="/docs" class="btn btn-ghost">API Docs ↗</a>
+      </div>
+    </header>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <main class="container">
+      <section class="kpi-grid">
+        <article class="kpi-card">
+          <span class="kpi-label">Active Orders</span>
+          <strong id="kpi-active" class="kpi-value">—</strong>
+          <span id="kpi-awaiting" class="kpi-sub">0 awaiting dispatch</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Online Riders</span>
+          <strong id="kpi-riders" class="kpi-value">—</strong>
+          <span class="kpi-sub">60s heartbeat TTL</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Avg Dispatch</span>
+          <strong id="kpi-latency" class="kpi-value">—</strong>
+          <span class="kpi-sub">READY → assigned</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Zone Surge</span>
+          <strong id="kpi-surge" class="kpi-value">1.00×</strong>
+          <span class="kpi-sub">demand / supply</span>
+        </article>
+        <article class="kpi-card kpi-safe">
+          <span class="kpi-label">Double Assignments</span>
+          <strong id="kpi-double" class="kpi-value">0</strong>
+          <span class="kpi-sub">DB unique index guard</span>
+        </article>
+        <article class="kpi-card kpi-safe">
+          <span class="kpi-label">Capacity Violations</span>
+          <strong id="kpi-capacity" class="kpi-value">0</strong>
+          <span class="kpi-sub">locked row + CHECK</span>
+        </article>
+      </section>
+
+      <section class="workspace">
+        <div class="panel map-panel">
+          <div class="panel-header">
+            <h2>Live City Map</h2>
+            <div class="legend">
+              <span><i class="dot dot-rest"></i> Restaurant</span>
+              <span><i class="dot dot-online"></i> Free Rider</span>
+              <span><i class="dot dot-busy"></i> Busy Rider</span>
+              <span><i class="dot dot-drop"></i> Dropoff</span>
+            </div>
+          </div>
+          <div id="map"></div>
+        </div>
+
+        <aside class="panel side-panel">
+          <div class="panel-header">
+            <h2>Orders</h2>
+            <button id="btn-refresh" class="btn-icon" title="Refresh now">↻</button>
+          </div>
+          <div id="orders-list" class="orders-list">
+            <div class="empty-state">No orders yet. Click <b>+ Spawn Demo Flow</b> or call <code>POST /api/orders</code>.</div>
+          </div>
+        </aside>
+      </section>
+
+      <section class="bottom-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Live Order Stream <span id="sse-badge" class="badge badge-muted">idle</span></h2>
+            <span id="selected-order-label" class="mono muted">Select an order</span>
+          </div>
+          <div id="stepper" class="stepper">
+            <div class="step" data-step="PLACED">PLACED</div>
+            <div class="step" data-step="ACCEPTED">ACCEPTED</div>
+            <div class="step" data-step="READY">READY</div>
+            <div class="step" data-step="PICKED_UP">PICKED_UP</div>
+            <div class="step" data-step="DELIVERED">DELIVERED</div>
+          </div>
+          <div id="event-log" class="event-log mono">
+            <div class="muted">Events from <code>GET /api/orders/:id/track</code> will stream here in real time.</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2>AI Support <span class="badge badge-accent">Gemini Tool-Grounded</span></h2>
+          </div>
+          <form id="support-form" class="support-form">
+            <input id="support-order-id" type="text" placeholder="Order UUID (auto-filled when you click an order)" required />
+            <div class="support-row">
+              <input id="support-question" type="text" value="Where is my order and why is it late?" required />
+              <button type="submit" class="btn btn-primary">Ask</button>
+            </div>
+          </form>
+          <div id="support-output" class="support-output">
+            <p class="muted">Answers are fetched live via database tool calls — never invented.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      crossorigin=""
+    ></script>
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>
