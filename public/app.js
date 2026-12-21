@@ -165,13 +165,19 @@ function renderOrders(orders) {
   for (const o of orders) {
     const row = document.createElement('div');
     row.className = `order-row ${o.id === state.selectedOrderId ? 'active' : ''}`;
+    const riderNote = o.rider_id
+      ? `🛵 ${o.rider_id.slice(0, 4)}`
+      : o.status === 'READY'
+        ? 'Finding rider…'
+        : '';
+    const restaurantLabel = o.restaurant_name || 'Kitchen';
     row.innerHTML = `
       <div class="order-top">
-        <span class="mono">#${o.id.slice(0, 8)}</span>
+        <span class="mono">#${o.id.slice(0, 8)} <span class="muted" style="font-family:inherit;font-weight:500">· ${restaurantLabel}</span></span>
         <span class="badge ${statusBadgeClass(o.status)}">${o.status}</span>
       </div>
       <div class="order-meta">
-        <span>₹${o.total.toFixed(2)} · Pay: ${o.payment_status}</span>
+        <span>₹${o.total.toFixed(2)} · Pay: ${o.payment_status}${riderNote ? ` · ${riderNote}` : ''}</span>
         <span>${fmtEta(o.eta_seconds)}</span>
       </div>
     `;

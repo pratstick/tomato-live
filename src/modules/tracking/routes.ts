@@ -149,8 +149,10 @@ export async function trackingRoutes(app: FastifyInstance) {
           SELECT o.id, o.status, o.payment_status, o.total, o.rider_id, o.restaurant_id,
                  o.pickup_lat, o.pickup_lng, o.delivery_lat, o.delivery_lng,
                  o.delay_reason, o.surge_multiplier, o.created_at,
+                 r.name AS restaurant_name,
                  ri.last_lat AS rider_lat, ri.last_lng AS rider_lng, ri.last_speed_kmh AS rider_speed_kmh
           FROM orders o
+          LEFT JOIN restaurants r ON r.id = o.restaurant_id
           LEFT JOIN riders ri ON ri.id = o.rider_id
           ORDER BY o.created_at DESC LIMIT 25
         `),
