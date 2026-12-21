@@ -213,6 +213,10 @@ body {
   border-color: rgba(16, 185, 129, 0.35);
 }
 
+[data-theme='light'] .pill-ok {
+  color: #047857;
+}
+
 .pill-neutral {
   background: rgba(148, 163, 184, 0.1);
   color: var(--muted);
@@ -336,6 +340,50 @@ code {
 .dot-online { background: var(--emerald); }
 .dot-busy { background: var(--sky); }
 .dot-drop { background: var(--accent); }
+
+.legend-scooter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-style: normal;
+  font-size: 0.78rem;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  margin-right: 3px;
+  border: 1.5px solid transparent;
+}
+.legend-scooter.online { background: rgba(16, 185, 129, 0.2); border-color: var(--emerald); }
+.legend-scooter.busy { background: rgba(56, 189, 248, 0.22); border-color: var(--sky); }
+
+.rider-scooter-marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid var(--emerald);
+  background: rgba(16, 185, 129, 0.22);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  transition: transform 0.2s ease;
+}
+
+.rider-scooter-marker:hover {
+  transform: scale(1.15);
+}
+
+.rider-scooter-marker.busy {
+  border-color: var(--sky);
+  background: rgba(56, 189, 248, 0.24);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+}
+
+.rider-scooter-marker.offline {
+  border-color: #64748b;
+  background: rgba(100, 116, 139, 0.2);
+  opacity: 0.55;
+}
 
 #map {
   height: 300px;

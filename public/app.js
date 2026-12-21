@@ -98,15 +98,31 @@ function renderMap(data) {
   for (const rider of data.riders || []) {
     const ll = [Number(rider.last_lat), Number(rider.last_lng)];
     bounds.push(ll);
-    const color = rider.status === 'BUSY' ? '#38bdf8' : rider.status === 'ONLINE' ? '#10b981' : '#64748b';
-    L.circleMarker(ll, {
-      radius: rider.status === 'OFFLINE' ? 4 : 6,
-      color,
-      fillColor: color,
-      fillOpacity: rider.status === 'OFFLINE' ? 0.35 : 0.95,
-      weight: 2,
-    })
-      .bindPopup(`<b>Rider</b> ${rider.id.slice(0, 8)}<br/>Status: ${rider.status}<br/>Load: ${rider.active_load}/${rider.capacity}`)
+    const statusClass =
+      rider.status === 'BUSY' ? 'busy' : rider.status === 'ONLINE' ? 'online' : 'offline';
+    const iconColor =
+      rider.status === 'BUSY' ? '#38bdf8' : rider.status === 'ONLINE' ? '#10b981' : '#94a3b8';
+
+    const scooterIcon = L.divIcon({
+      className: '',
+      iconSize: [30, 30],
+      iconAnchor: [15, 15],
+      html: `
+        <div class="rider-scooter-marker ${statusClass}" title="Rider ${rider.id.slice(0, 8)} (${rider.status})">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="${iconColor}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="5.5" cy="17.5" r="2.5"></circle>
+            <circle cx="18.5" cy="17.5" r="2.5"></circle>
+            <path d="M8 17.5h6l3-6h-5"></path>
+            <path d="M13 6h3l2.5 11.5"></path>
+            <path d="M5.5 15l2.5-4h4"></path>
+            <path d="M12.5 6h2"></path>
+          </svg>
+        </div>
+      `,
+    });
+
+    L.marker(ll, { icon: scooterIcon })
+      .bindPopup(`<b>🛵 Rider</b> ${rider.id.slice(0, 8)}<br/>Status: ${rider.status}<br/>Load: ${rider.active_load}/${rider.capacity}`)
       .addTo(state.layerGroup);
   }
 
