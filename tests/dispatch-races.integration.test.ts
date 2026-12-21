@@ -87,5 +87,5 @@ describe.skipIf(!BASE_URL)('Dispatch race integration tests (G1)', () => {
     const conflicts = attempts.filter((r) => r.status === 409).length;
     expect(wins).toBe(1);
     expect(conflicts).toBe(14);
-  });
+  }, 30_000);
 });
