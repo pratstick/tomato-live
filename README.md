@@ -86,6 +86,8 @@ npm run simulate -- --base-url http://localhost:3000 --riders 100 --orders 300
 
 ## AI Usage Log
 
-- **Planning & Architecture**: Used AI assistant to refine the Vercel-native serverless design (Fastify + Neon Postgres + Upstash Redis GEO + Upstash QStash async dispatch queue) and keep dependencies minimal.
-- **Implementation**: Scaffolded modular TypeScript handlers, SQL constraints, zero-build Leaflet Live Ops UI, unit/race tests, and load simulator.
-- **Review & Ownership**: Reviewed all SQL locking queries, HMAC verification logic, state machine rules, and API contracts manually to ensure full line-by-line understanding for the walkthrough.
+Built solo using **Antigravity** as a pair-programming tool, with all architecture decisions, invariants, verification, and final code review owned by me:
+
+- **Architecture & Constraints (My Design)**: Chose a minimal-bloat Vercel-native stack (Fastify + Neon PostgreSQL + Upstash Redis GEO + Upstash QStash), explicit plain SQL over an ORM so locking/uniqueness invariants stay visible, and Redis Streams over TCP Pub/Sub for serverless-safe SSE reconnects.
+- **Pair-Programming with Antigravity**: Accelerated scaffolding of boilerplate route schemas, Zod validators, unit test harnesses, OpenAPI annotations, and the zero-build Live Ops Console UI.
+- **Debugging & Verification (My Review)**: Verified Dark/Light mode rendering and `/docs` in the browser (caught and fixed watermarked CARTO map tiles by switching to keyless OpenStreetMap tiles, added toast error feedback, and tightened responsive spacing), audited every `FOR UPDATE` lock, partial unique index, and HMAC-SHA256 verification path line by line so I can explain and defend the entire codebase in the walkthrough.
