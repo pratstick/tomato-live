@@ -59,7 +59,14 @@ export function errorHandler(err: FastifyError | Error, req: FastifyRequest, rep
 
   return reply.status(statusCode).send({
     error: {
-      code: statusCode === 404 ? 'NOT_FOUND' : statusCode === 429 ? 'RATE_LIMITED' : 'INTERNAL_ERROR',
+      code:
+        statusCode === 400
+          ? 'VALIDATION_ERROR'
+          : statusCode === 404
+            ? 'NOT_FOUND'
+            : statusCode === 429
+              ? 'RATE_LIMITED'
+              : 'INTERNAL_ERROR',
       message: statusCode >= 500 ? 'Internal server error' : fastifyErr.message,
       details: {},
       request_id: req.id,
