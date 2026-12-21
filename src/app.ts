@@ -30,6 +30,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   app.setErrorHandler(errorHandler);
 
   // Gracefully allow POST endpoints (e.g. offer accept) called with Content-Type: application/json and empty body
+  app.removeContentTypeParser('application/json');
   app.addContentTypeParser('application/json', { parseAs: 'string' }, (_req, body, done) => {
     const raw = typeof body === 'string' ? body.trim() : '';
     if (!raw) return done(null, {});

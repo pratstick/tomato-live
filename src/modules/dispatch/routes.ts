@@ -102,6 +102,7 @@ export async function dispatchRoutes(app: FastifyInstance) {
    * Internal async queue endpoints (invoked by Upstash QStash in production)
    */
   app.register(async (scope) => {
+    scope.removeContentTypeParser('application/json');
     scope.addContentTypeParser('application/json', { parseAs: 'string' }, (_req, body, done) => {
       done(null, body);
     });

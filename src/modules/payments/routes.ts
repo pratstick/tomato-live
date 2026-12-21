@@ -66,6 +66,7 @@ export async function paymentRoutes(app: FastifyInstance) {
    * never a re-serialized JSON string.
    */
   app.register(async (scope) => {
+    scope.removeContentTypeParser('application/json');
     scope.addContentTypeParser('application/json', { parseAs: 'string' }, (_req, body, done) => {
       done(null, body);
     });
