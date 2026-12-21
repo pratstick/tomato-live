@@ -3,12 +3,16 @@ const STATUS_FLOW = ['PLACED', 'ACCEPTED', 'READY', 'PICKED_UP', 'DELIVERED'];
 const state = {
   selectedOrderId: null,
   demoToken: null,
+  demoOrderIds: new Set(),
   sse: null,
   map: null,
   tileLayer: null,
   layerGroup: null,
   theme: localStorage.getItem('tomato_theme') || 'dark',
 };
+
+const SCOOTER_SVG = (color, size = 13) =>
+  `<svg class="mini-scooter" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="17.5" r="2.5"></circle><circle cx="18.5" cy="17.5" r="2.5"></circle><path d="M8 17.5h6l3-6h-5"></path><path d="M13 6h3l2.5 11.5"></path><path d="M5.5 15l2.5-4h4"></path><path d="M12.5 6h2"></path></svg>`;
 
 const OSM_TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 
@@ -166,7 +170,7 @@ function renderOrders(orders) {
     const row = document.createElement('div');
     row.className = `order-row ${o.id === state.selectedOrderId ? 'active' : ''}`;
     const riderNote = o.rider_id
-      ? `🛵 ${o.rider_id.slice(0, 4)}`
+      ? `${SCOOTER_SVG('#38bdf8', 12)} ${o.rider_id.slice(0, 4)}`
       : o.status === 'READY'
         ? 'Finding rider…'
         : '';
@@ -192,15 +196,28 @@ function selectOrder(order) {
   document.getElementById('support-order-id').value = order.id;
   updateStepper(order.status);
 
+  // Clear previous order's log and AI output so stale context never confuses the user
+  const log = document.getElementById('event-log');
+  if (log) log.innerHTML = '';
+  const supportOut = document.getElementById('support-output');
+  if (supportOut) {
+    supportOut.innerHTML = `<p class="muted">Click <b>Ask</b> to fetch live grounded status for <code>#${order.id.slice(0, 8)}</code>.</p>`;
+  }
+
   if (state.sse) {
     state.sse.close();
     state.sse = null;
   }
 
   const sseBadge = document.getElementById('sse-badge');
-  if (!state.demoToken) {
-    sseBadge.textContent = 'auth needed';
-    appendLog('INFO', `Selected order ${order.id.slice(0, 8)} (${order.status}). Click + Spawn Demo Flow or pass JWT to stream SSE.`);
+  const canStreamWithDemoToken = state.demoToken && state.demoOrderIds.has(order.id);
+  if (!canStreamWithDemoToken) {
+    sseBadge.textContent = 'ops view';
+    sseBadge.className = 'badge badge-muted';
+    appendLog(
+      'ORDER',
+      `#${order.id.slice(0, 8)} (${order.status}) · Live SSE stream requires that order's owner, rider, or admin JWT.`,
+    );
     return;
   }
 
@@ -306,10 +323,11 @@ async function spawnDemoFlow() {
       }),
     });
     const order = await orderRes.json();
-    appendLog('DEMO', `Created order #${order.id.slice(0, 8)} (₹${order.total}) with 4 online riders`);
+    state.demoOrderIds.add(order.id);
     showToast(`Spawned demo order #${order.id.slice(0, 8)} with 4 riders`, 'ok');
     await fetchOverview();
     selectOrder(order);
+    appendLog('DEMO', `Created order #${order.id.slice(0, 8)} (₹${order.total}) with 4 online riders`);
   } catch (err) {
     appendLog('ERROR', err.message);
     showToast(err.message, 'error');

@@ -114,7 +114,7 @@ body {
 
 .toast {
   position: fixed;
-  top: 74px;
+  bottom: 20px;
   right: 24px;
   z-index: 900;
   max-width: 380px;
@@ -128,7 +128,7 @@ body {
   box-shadow: var(--shadow);
   backdrop-filter: blur(12px);
   opacity: 0;
-  transform: translateY(-8px);
+  transform: translateY(8px);
   pointer-events: none;
   transition: opacity 0.2s ease, transform 0.2s ease;
 }
@@ -341,20 +341,18 @@ code {
 .dot-busy { background: var(--sky); }
 .dot-drop { background: var(--accent); }
 
-.legend-scooter {
+.legend-item {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  font-style: normal;
-  font-size: 0.78rem;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  margin-right: 3px;
-  border: 1.5px solid transparent;
+  gap: 4px;
 }
-.legend-scooter.online { background: rgba(16, 185, 129, 0.2); border-color: var(--emerald); }
-.legend-scooter.busy { background: rgba(56, 189, 248, 0.22); border-color: var(--sky); }
+
+.mini-scooter {
+  width: 14px;
+  height: 14px;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
 
 .rider-scooter-marker {
   display: flex;
@@ -470,6 +468,11 @@ code {
 .badge-ok { background: var(--emerald-soft); color: #6ee7b7; }
 .badge-warn { background: rgba(245, 158, 11, 0.16); color: #fcd34d; }
 .badge-sky { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; }
+
+[data-theme='light'] .badge-accent { color: #be123c; }
+[data-theme='light'] .badge-ok { color: #047857; }
+[data-theme='light'] .badge-warn { color: #b45309; background: rgba(245, 158, 11, 0.18); }
+[data-theme='light'] .badge-sky { color: #0369a1; }
 
 .bottom-grid {
   display: grid;
