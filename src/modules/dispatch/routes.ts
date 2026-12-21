@@ -51,6 +51,20 @@ export async function dispatchRoutes(app: FastifyInstance) {
         throw new AppError(403, 'FORBIDDEN', 'You can only view your own offers');
       }
 
+      // Opportunistically reap any expired pending offers (guarantees progression even without QStash)
+      const { rows: expiredOffers } = await pool.query(
+        `UPDATE dispatch_offers
+         SET status = 'EXPIRED', responded_at = NOW()
+         WHERE status = 'PENDING' AND expires_at <= NOW()
+         RETURNING order_id, rider_id, attempt_number`,
+      );
+      for (const exp of expiredOffers) {
+        void (await import('./queue.js')).enqueueDispatch(
+          { orderId: exp.order_id, attempt: exp.attempt_number + 1, excludedRiderIds: [exp.rider_id] },
+          req.headers.host,
+        );
+      }
+
       const { rows } = await pool.query(
         `SELECT id AS offer_id, order_id, distance_km, is_batched, surge_multiplier, expires_at
          FROM dispatch_offers

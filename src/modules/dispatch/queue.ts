@@ -1,4 +1,5 @@
 import { Client, Receiver } from '@upstash/qstash';
+import { waitUntil } from '@vercel/functions';
 import { env, getPublicBaseUrl } from '../../config/env.js';
 
 export interface DispatchJob {
@@ -26,8 +27,7 @@ export const qstashReceiver =
     : null;
 
 /**
- * In-process async handlers registered at boot for local dev / tests
- * (used only when QSTASH_TOKEN is not configured).
+ * Async handlers registered at boot (used when QSTASH_TOKEN is not configured).
  */
 let localDispatchHandler: ((job: DispatchJob) => Promise<void>) | null = null;
 let localTimeoutHandler: ((job: OfferTimeoutJob) => Promise<void>) | null = null;
@@ -41,9 +41,11 @@ export function registerLocalHandlers(
 }
 
 /**
- * Publish a dispatch job asynchronously — NEVER runs inside the caller's HTTP request.
- * Production (Vercel): publishes to Upstash QStash -> POST /api/internal/dispatch.
- * Local dev / tests: schedules on next event-loop tick via setImmediate.
+ * Publish a dispatch job asynchronously — NEVER runs inline in the HTTP response path.
+ * 1. If QSTASH_TOKEN is configured: publishes to Upstash QStash -> POST /api/internal/dispatch.
+ * 2. On Vercel without QStash: uses Vercel's waitUntil() so the invocation stays alive after
+ *    responding until dispatch finishes (never prematurely frozen!).
+ * 3. Local dev / tests: schedules on next event-loop tick via setImmediate.
  */
 export async function enqueueDispatch(job: DispatchJob, requestHost?: string): Promise<void> {
   if (qstashClient) {
@@ -52,7 +54,15 @@ export async function enqueueDispatch(job: DispatchJob, requestHost?: string): P
     return;
   }
 
-  // Local fallback: truly async outside the HTTP response lifecycle
+  if (process.env.VERCEL && localDispatchHandler) {
+    waitUntil(
+      localDispatchHandler(job).catch((err) => {
+        console.error('[dispatch-waitUntil] error:', err);
+      }),
+    );
+    return;
+  }
+
   setImmediate(() => {
     localDispatchHandler?.(job).catch((err) => {
       console.error('[dispatch-local] error:', err);
@@ -74,10 +84,21 @@ export async function enqueueOfferTimeout(
     return;
   }
 
-  const timer = setTimeout(() => {
-    localTimeoutHandler?.(job).catch((err) => {
-      console.error('[timeout-local] error:', err);
+  const runAfterDelay = () =>
+    new Promise<void>((resolve) => {
+      const timer = setTimeout(() => {
+        if (!localTimeoutHandler) return resolve();
+        localTimeoutHandler(job)
+          .catch((err) => console.error('[timeout-local] error:', err))
+          .finally(resolve);
+      }, delaySec * 1000);
+      timer.unref?.();
     });
-  }, delaySec * 1000);
-  timer.unref?.();
+
+  if (process.env.VERCEL) {
+    waitUntil(runAfterDelay());
+    return;
+  }
+
+  void runAfterDelay();
 }
